@@ -1,0 +1,8 @@
+# Python packages used by the project. Rebuild the image after changing this file:
+#   docker compose up --build
+Django>=5.2,<5.3            # 5.2 is the long-term-support release
+psycopg[binary]>=3.2,<4     # Lets Django talk to PostgreSQL
+gunicorn>=23,<27            # Production web server
+whitenoise>=6.7,<7          # Serves CSS and JavaScript in production
+openpyxl>=3.1,<4            # Writes Excel files for the reports
+Faker>=30,<50               # Invents names and places for the demo data

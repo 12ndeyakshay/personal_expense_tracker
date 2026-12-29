@@ -1,0 +1,118 @@
+{% extends "base_app.html" %}
+{% load static money_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="app-panel" aria-label="Period">
+  {% include "partials/period_bar.html" %}
+</section>
+
+<section class="summary-grid" aria-label="Summary">
+  <div class="summary-card"><h2>Total income</h2><p>{{ summary.income|money }}</p></div>
+  <div class="summary-card"><h2>Total expenses</h2><p>{{ summary.expenses|money }}</p></div>
+  <div class="summary-card"><h2>Total savings</h2><p>{{ summary.savings|money }}</p><small>Income minus expenses</small></div>
+  <div class="summary-card"><h2>Current balance</h2><p>{{ summary.balance|money }}</p><small>All records up to {{ end|date:"j M Y" }}</small></div>
+  <div class="summary-card"><h2>This month's expenses</h2><p>{{ summary.month_expenses|money }}</p><small>Always the current month</small></div>
+  <div class="summary-card"><h2>Today's expenses</h2><p>{{ summary.today_expenses|money }}</p><small>Always the current day</small></div>
+</section>
+
+<section class="app-panel">
+  <div class="d-flex justify-content-between gap-2 mb-2">
+    <h2 class="h6 mb-0">Budgets for {{ budget_month|date:"F Y" }}</h2>
+    <a href="{% url 'budgets:list' %}?month={{ budget_month|date:'Y-m' }}">Manage</a>
+  </div>
+  {% if budgets %}
+  <ul class="budget-list budget-list-columns">
+    {% for progress in budgets %}
+    {% include "partials/budget_progress.html" %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-secondary mb-0">No budgets set for this month.</p>
+  {% endif %}
+</section>
+
+{% if has_data %}
+<div class="chart-grid">
+  <section class="app-panel">
+    <h2 class="h6">Monthly income and expenses</h2>
+    <div class="chart-box"><canvas id="monthly-chart" role="img" aria-label="Bar chart of income and expenses per month. The same numbers are in the table below."></canvas></div>
+    <details class="chart-table">
+      <summary>Show as table</summary>
+      <table class="table table-sm mb-0">
+        <thead><tr><th scope="col">Month</th><th scope="col" class="text-end">Income</th><th scope="col" class="text-end">Expenses</th></tr></thead>
+        <tbody>
+          {% for month in months %}
+          <tr><td>{{ month.label }}</td><td class="text-end amount">{{ month.income|money }}</td><td class="text-end amount">{{ month.expenses|money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="app-panel">
+    <h2 class="h6">Income compared with expenses</h2>
+    <div class="chart-box"><canvas id="comparison-chart" role="img" aria-label="Income {{ summary.income|money }}, expenses {{ summary.expenses|money }}"></canvas></div>
+  </section>
+
+  <section class="app-panel">
+    <h2 class="h6">Expense trend per {{ trend.unit }}</h2>
+    <div class="chart-box"><canvas id="trend-chart" role="img" aria-label="Line chart of expenses per {{ trend.unit }}. The same numbers are in the table below."></canvas></div>
+    <details class="chart-table">
+      <summary>Show as table</summary>
+      <table class="table table-sm mb-0">
+        <thead><tr><th scope="col">{{ trend.unit|capfirst }}</th><th scope="col" class="text-end">Expenses</th></tr></thead>
+        <tbody>
+          {% for point in trend.points %}
+          <tr><td>{{ point.label }}</td><td class="text-end amount">{{ point.total|money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="app-panel">
+    <h2 class="h6">Expenses by category</h2>
+    {% if categories %}
+    <div class="category-chart">
+      <div class="doughnut-box"><canvas id="category-chart" role="img" aria-label="Doughnut chart of expenses by category. The same numbers are in the list beside it."></canvas></div>
+      {# This table is also the chart's legend, so colors are never the only clue. #}
+      <table class="table table-sm mb-0">
+        <thead class="visually-hidden"><tr><th scope="col">Category</th><th scope="col">Share</th><th scope="col">Amount</th></tr></thead>
+        <tbody>
+          {% for category in categories %}
+          <tr>
+            <td class="cell-title"><span class="swatch" style="background-color: {{ category.color }}"></span>{{ category.name }}</td>
+            <td class="text-end text-secondary amount">{{ category.percent|floatformat:1 }}%</td>
+            <td class="text-end text-nowrap amount">{{ category.total|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No expenses in this period.</p>
+    {% endif %}
+  </section>
+</div>
+{% else %}
+<section class="app-panel">
+  <div class="empty-state">
+    <p>No income or expenses in this period.</p>
+    <a class="btn btn-primary" href="{% url 'expenses:add' %}">Add expense</a>
+    <a class="btn btn-outline-secondary" href="{% url 'income:add' %}">Add income</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if has_data %}
+{# json_script writes the numbers safely, even if a category name contains HTML. #}
+{{ chart_data|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+        integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{# Period buttons and custom dates, for the dashboard and the reports. #}
+{% load form_tags %}
+<div class="period-bar">
+  <nav class="period-links" aria-label="Choose a period">
+    {% for value, label in form.period_buttons %}
+    <a href="{% querystring period=value date_from=None date_to=None %}" {% if value == period %}class="active" aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form class="period-custom" method="get">
+    <input type="hidden" name="period" value="custom">
+    {% if report_type %}<input type="hidden" name="type" value="{{ report_type }}">{% endif %}
+    {% bootstrap_field form.date_from %}
+    {% bootstrap_field form.date_to %}
+    <button class="btn {% if period == 'custom' %}btn-primary{% else %}btn-outline-secondary{% endif %}" type="submit">Apply dates</button>
+  </form>
+</div>
+<p class="mb-0 mt-3">Showing <strong>{{ start|date:"j M Y" }}{% if start != end %} to {{ end|date:"j M Y" }}{% endif %}</strong></p>

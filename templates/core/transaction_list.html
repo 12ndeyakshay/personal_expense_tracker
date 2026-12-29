@@ -1,0 +1,71 @@
+{% extends "base_app.html" %}
+{% load form_tags money_tags %}
+{# Shared by the expense and income lists, which only fill in the wording. #}
+
+{% block content %}
+<form class="app-panel filter-bar" method="get">
+  <div class="filter-search">{% bootstrap_field filter_form.q %}</div>
+  {% bootstrap_field filter_form.category %}
+  {% bootstrap_field filter_form.payment_method %}
+  {% bootstrap_field filter_form.date_from %}
+  {% bootstrap_field filter_form.date_to %}
+  {% bootstrap_field filter_form.sort %}
+  <div class="filter-buttons">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-link" href="{% url list_url %}">Clear</a>
+  </div>
+</form>
+
+<section class="app-panel">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <p class="mb-0">
+      {{ paginator.count }} {% block noun %}{% endblock %}, total <strong>{{ total|money }}</strong>
+    </p>
+    <a class="btn btn-primary" href="{% url add_url %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% block add_label %}{% endblock %}</a>
+  </div>
+
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col" class="d-none d-md-table-cell">Category</th>
+          <th scope="col" class="d-none d-md-table-cell">Date</th>
+          <th scope="col" class="d-none d-lg-table-cell">Payment method</th>
+          <th scope="col" class="text-end">Amount</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in page_obj %}
+        <tr>
+          <td class="cell-title">
+            {{ record.title }}
+            {% if record.description %}<div class="small text-secondary">{{ record.description }}</div>{% endif %}
+            {# Small screens hide the Category and Date columns and show this line. #}
+            <div class="small text-secondary d-md-none">{{ record.category.name }}, {{ record.date|date:"j M Y" }}</div>
+          </td>
+          <td class="d-none d-md-table-cell"><span class="d-flex"><i class="bi {{ record.category.icon }} me-2" style="color: {{ record.category.color }}" aria-hidden="true"></i>{{ record.category.name }}</span></td>
+          <td class="d-none d-md-table-cell text-nowrap">{{ record.date|date:"j M Y" }}</td>
+          <td class="d-none d-lg-table-cell">{{ record.get_payment_method_display }}</td>
+          <td class="text-end text-nowrap amount">{{ record.amount|money }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url edit_url record.pk %}" aria-label="Edit {{ record.title }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url delete_url record.pk %}" data-confirm-delete="{{ record }}" aria-label="Delete {{ record.title }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+  {% elif filter_form.errors %}
+  <p class="empty-state">Please correct the filter marked in red.</p>
+  {% elif filter_form.is_filtering %}
+  <p class="empty-state">Nothing matches these filters. <a href="{% url list_url %}">Clear them</a></p>
+  {% else %}
+  <p class="empty-state">{% block empty_text %}{% endblock %}</p>
+  {% endif %}
+</section>
+{% endblock %}

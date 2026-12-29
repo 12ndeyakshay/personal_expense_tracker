@@ -1,0 +1,12 @@
+{% load money_tags %}{# One table cell, written the way its column asks for. #}
+<td class="{% if column.is_numeric %}text-end text-nowrap amount{% elif column.kind == 'text' %}cell-title{% else %}text-nowrap{% endif %}">
+  {% if value is None %}
+  {% elif value == "Total" %}Total
+  {% elif column.kind == "money" %}{{ value|money }}
+  {% elif column.kind == "percent" %}{{ value|floatformat:1 }}%
+  {% elif column.kind == "date" %}{{ value|date:"j M Y" }}
+  {% elif column.kind == "month" %}{{ value|date:"M Y" }}
+  {% elif column.kind == "year" %}{{ value|date:"Y" }}
+  {% else %}{{ value }}
+  {% endif %}
+</td>

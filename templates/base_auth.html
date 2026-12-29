@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# Layout for pages seen before logging in: one centered panel. #}
+
+{% block body %}
+<main class="auth-page">
+  <div class="auth-panel">
+    <p class="auth-brand"><i class="bi bi-wallet2 me-2" aria-hidden="true"></i>Expense Tracker</p>
+    <h1 class="h4 mb-3">{% block heading %}{% endblock %}</h1>
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

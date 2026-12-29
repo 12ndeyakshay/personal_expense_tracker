@@ -1,0 +1,22 @@
+{% extends "base_app.html" %}
+{% block title %}Delete category{% endblock %}
+{% block heading %}Delete category{% endblock %}
+
+{% block content %}
+<section class="app-panel app-panel-narrow">
+  {% if form %}
+  <p>“{{ category.name }}” has {{ expense_count }} expense{{ expense_count|pluralize }}. Choose another category for {{ expense_count|pluralize:"it,them" }}, so that nothing is lost.</p>
+  {% else %}
+  <p>Delete “{{ category.name }}”? This cannot be undone.</p>
+  {% endif %}
+  {% if budget_count %}
+  <p>The {{ budget_count }} budget{{ budget_count|pluralize }} set for this category will also be deleted.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if form %}{% include "partials/form.html" %}{% endif %}
+    <button class="btn btn-danger" type="submit">{% if form %}Move and delete{% else %}Delete{% endif %}</button>
+    <a class="btn btn-link" href="{% url 'categories:list' %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

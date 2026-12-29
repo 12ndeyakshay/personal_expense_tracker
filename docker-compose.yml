@@ -1,0 +1,50 @@
+# Development setup: starts the website and its database together.
+name: expense_tracker
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      # ${NAME:?message} reads .env and stops with the message if NAME is missing.
+      POSTGRES_DB: ${POSTGRES_DB:?Create a .env file first, see README.md}
+      POSTGRES_USER: ${POSTGRES_USER:?Create a .env file first, see README.md}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create a .env file first, see README.md}
+    volumes:
+      # A named volume keeps the data even when the container is removed.
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # $$ means "a real $", so the name is looked up inside the container.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    # No "ports" here on purpose: only the web container can reach the database.
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      RUN_MIGRATIONS: "true"
+    volumes:
+      # Share this folder with the container, so code edits show up immediately.
+      - .:/app
+    ports:
+      # your computer : container. 127.0.0.1 hides the site from your network.
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

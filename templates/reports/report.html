@@ -1,0 +1,47 @@
+{% extends "base_app.html" %}
+{% load money_tags %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+
+{% block content %}
+<section class="app-panel">
+  <nav class="period-links mb-3" aria-label="Choose a report">
+    {% for value, label in report_types %}
+    <a href="{% querystring type=value %}" {% if value == report_type %}class="active" aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% include "partials/period_bar.html" with report_type=report_type %}
+</section>
+
+<section class="app-panel">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h6 mb-0">{{ report_type.label }}</h2>
+    {% if report.rows %}
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary" href="{% url 'reports:export' 'csv' %}?{{ export_query }}"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>Download CSV</a>
+      <a class="btn btn-outline-secondary" href="{% url 'reports:export' 'excel' %}?{{ export_query }}"><i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Download Excel</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if report.rows %}
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>{% for column in report.columns %}<th scope="col" {% if column.is_numeric %}class="text-end"{% endif %}>{{ column.label }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in report.table_rows %}
+        <tr>{% for column, value in row %}{% include "reports/cell.html" %}{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="fw-semibold">{% for column, value in report.table_totals %}{% include "reports/cell.html" %}{% endfor %}</tr>
+      </tfoot>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">No records in this period. Choose other dates to see a report.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{# One form field: label, input, errors and help. Drawn by the bootstrap_field tag. #}
+<div class="mb-3{% if is_checkbox %} form-check{% endif %}">
+  {% if is_checkbox %}{{ input }}{% endif %}
+  <label class="{% if is_checkbox %}form-check-label{% else %}form-label{% endif %}" for="{{ field.id_for_label }}">
+    {{ field.label }}{% if show_optional %} <span class="text-secondary">(optional)</span>{% endif %}
+  </label>
+  {% if not is_checkbox %}{{ input }}{% endif %}
+  {% if field.errors %}
+  <div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">
+    {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if field.help_text %}
+  <div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
+  {% endif %}
+</div>

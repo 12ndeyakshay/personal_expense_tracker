@@ -1,0 +1,35 @@
+{% load money_tags %}
+{# One budget with its bar. Usage: include with progress=... and, for buttons, show_actions=True #}
+<li class="budget-item">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <strong>
+      {% if progress.budget.category %}
+      <i class="bi {{ progress.budget.category.icon }} me-2" style="color: {{ progress.budget.category.color }}" aria-hidden="true"></i>{{ progress.budget.category.name }}
+      {% else %}
+      <i class="bi bi-wallet2 me-2" aria-hidden="true"></i>All spending
+      {% endif %}
+    </strong>
+    <span class="amount">{{ progress.spent|money }} of {{ progress.budget.amount|money }}</span>
+  </div>
+  <div class="progress my-2" role="progressbar" aria-label="{{ progress.budget }}" aria-valuenow="{{ progress.bar_width }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar budget-bar-{{ progress.status }}" style="width: {{ progress.bar_width }}%"></div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span>
+      {% if progress.status == "exceeded" %}
+      <i class="bi bi-exclamation-octagon-fill text-danger me-1" aria-hidden="true"></i>Budget exceeded by {{ progress.overspent|money }}
+      {% elif progress.status == "warning" %}
+      <i class="bi bi-exclamation-triangle-fill budget-icon-warning me-1" aria-hidden="true"></i>Almost used up, {{ progress.remaining|money }} left
+      {% else %}
+      {{ progress.remaining|money }} left
+      {% endif %}
+      <span class="text-secondary">({{ progress.percent|floatformat }}% used)</span>
+    </span>
+    {% if show_actions %}
+    <span class="text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'budgets:edit' progress.budget.pk %}" aria-label="Edit {{ progress.budget }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'budgets:delete' progress.budget.pk %}" data-confirm-delete="{{ progress.budget }}" aria-label="Delete {{ progress.budget }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+    </span>
+    {% endif %}
+  </div>
+</li>

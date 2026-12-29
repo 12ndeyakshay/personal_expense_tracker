@@ -1,0 +1,48 @@
+{% extends "base_app.html" %}
+{% load money_tags %}
+{% block title %}Categories{% endblock %}
+{% block heading %}Categories{% endblock %}
+
+{% block content %}
+<section class="app-panel">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <p class="mb-0">Spending in each expense category</p>
+    <a class="btn btn-primary" href="{% url 'categories:add' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add category</a>
+  </div>
+  {% if categories %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col" class="text-end d-none d-md-table-cell">Expenses</th>
+          <th scope="col" class="text-end d-none d-md-table-cell">This month</th>
+          <th scope="col" class="text-end">All time</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+        <tr>
+          <td class="cell-title">
+            <i class="bi {{ category.icon }} me-2" style="color: {{ category.color }}" aria-hidden="true"></i><a href="{% url 'expenses:list' %}?category={{ category.pk }}">{{ category.name }}</a>
+            {% if category.description %}<div class="small text-secondary">{{ category.description }}</div>{% endif %}
+          </td>
+          <td class="text-end d-none d-md-table-cell">{{ category.expense_count }}</td>
+          <td class="text-end text-nowrap amount d-none d-md-table-cell">{{ category.month_total|money }}</td>
+          <td class="text-end text-nowrap amount">{{ category.total|money }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'categories:edit' category.pk %}" aria-label="Edit {{ category.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            {# With expenses, the link opens a page that asks where to move them. Without, the pop-up is enough. #}
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'categories:delete' category.pk %}" {% if not category.expense_count %}data-confirm-delete="{{ category.name }} (including any budgets set for it)"{% endif %} aria-label="Delete {{ category.name }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">No categories yet. Add one before recording an expense.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base_app.html" %}
+{% load money_tags %}
+{% block title %}Budgets{% endblock %}
+{% block heading %}Budgets{% endblock %}
+
+{% block content %}
+<section class="app-panel">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <nav class="d-flex align-items-center gap-2" aria-label="Choose a month">
+      <a class="btn btn-outline-secondary" href="?month={{ previous_month|date:'Y-m' }}" aria-label="Previous month"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+      <h2 class="h6 mb-0 month-name">{{ month|date:"F Y" }}</h2>
+      <a class="btn btn-outline-secondary" href="?month={{ next_month|date:'Y-m' }}" aria-label="Next month"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    </nav>
+    <a class="btn btn-primary" href="{% url 'budgets:add' %}?month={{ month|date:'Y-m' }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add budget</a>
+  </div>
+
+  {% if budgets %}
+  <ul class="budget-list">
+    {% for progress in budgets %}
+    {% include "partials/budget_progress.html" with show_actions=True %}
+    {% endfor %}
+  </ul>
+  {% if category_total %}
+  <p class="text-secondary mt-3 mb-0">The category budgets add up to {{ category_total|money }}.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty-state">No budgets for {{ month|date:"F Y" }}. Set a limit for all spending, or for one category.</p>
+  {% endif %}
+</section>
+{% endblock %}

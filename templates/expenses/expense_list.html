@@ -1,0 +1,6 @@
+{% extends "core/transaction_list.html" %}
+{% block title %}Expenses{% endblock %}
+{% block heading %}Expenses{% endblock %}
+{% block noun %}expense{{ paginator.count|pluralize }}{% endblock %}
+{% block add_label %}Add expense{% endblock %}
+{% block empty_text %}No expenses yet. Add your first one to start tracking your spending.{% endblock %}

@@ -1,0 +1,31 @@
+{# request.resolver_match describes the current page, so we can highlight it. #}
+{% with app=request.resolver_match.app_name %}
+<nav class="app-menu">
+  <a href="{% url 'dashboard:home' %}" {% if app == "dashboard" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard
+  </a>
+  <a href="{% url 'expenses:list' %}" {% if app == "expenses" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-receipt" aria-hidden="true"></i>Expenses
+  </a>
+  <a href="{% url 'income:list' %}" {% if app == "income" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-cash-coin" aria-hidden="true"></i>Income
+  </a>
+  <a href="{% url 'categories:list' %}" {% if app == "categories" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-tags" aria-hidden="true"></i>Categories
+  </a>
+  <a href="{% url 'budgets:list' %}" {% if app == "budgets" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-bullseye" aria-hidden="true"></i>Budgets
+  </a>
+  <a href="{% url 'reports:page' %}" {% if app == "reports" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Reports
+  </a>
+  <a href="{% url 'accounts:profile' %}" {% if app == "accounts" %}class="active" aria-current="page"{% endif %}>
+    <i class="bi bi-person" aria-hidden="true"></i>Profile
+  </a>
+  {# Logging out changes something, so it is a POST form and not a plain link. #}
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Logout</button>
+  </form>
+</nav>
+{% endwith %}

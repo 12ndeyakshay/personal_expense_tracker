@@ -1,0 +1,22 @@
+{% extends "core/form_page.html" %}
+{% load form_tags %}
+
+{% block fields %}
+{% bootstrap_field form.name %}
+{% bootstrap_field form.description %}
+{% bootstrap_field form.color %}
+<fieldset class="mb-3">
+  <legend class="fs-6">Icon</legend>
+  <div class="icon-picker">
+    {# Each icon is a radio button, so only one can be chosen. #}
+    {% for option in form.icon %}
+    <label title="{{ option.choice_label }}">
+      {{ option.tag }}
+      <i class="bi {{ option.data.value }}" aria-hidden="true"></i>
+      <span class="visually-hidden">{{ option.choice_label }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  {% for error in form.icon.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+</fieldset>
+{% endblock %}

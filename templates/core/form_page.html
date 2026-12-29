@@ -1,0 +1,18 @@
+{% extends "base_app.html" %}
+{# A page with one form. The view supplies "heading" and "cancel_url". #}
+{% block title %}{{ heading }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+
+{% block content %}
+<section class="app-panel app-panel-narrow">
+  <form method="post">
+    {% csrf_token %}
+    {% block fields %}{% include "partials/form.html" %}{% endblock %}
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-link" href="{{ cancel_url }}">Cancel</a>
+  </form>
+  {% if object.created_at %}
+  <p class="text-secondary small mt-3 mb-0">Created {{ object.created_at|date:"j M Y, g:i A" }}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "core/transaction_list.html" %}
+{% block title %}Income{% endblock %}
+{% block heading %}Income{% endblock %}
+{% block noun %}income record{{ paginator.count|pluralize }}{% endblock %}
+{% block add_label %}Add income{% endblock %}
+{% block empty_text %}No income yet. Add your salary or any other money you receive.{% endblock %}

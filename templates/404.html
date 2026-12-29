@@ -1,0 +1,9 @@
+{% extends "base_auth.html" %}
+{# Shown when DEBUG=False. During development Django shows its own page. #}
+{% block title %}Page not found{% endblock %}
+{% block heading %}Page not found{% endblock %}
+
+{% block content %}
+<p>The address may be wrong, or the record may have been deleted.</p>
+<a class="btn btn-primary w-100" href="{% url 'dashboard:home' %}">Go to the dashboard</a>
+{% endblock %}
